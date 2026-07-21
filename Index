@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>World's Best Bhanji 🌷</title>
+<meta name="description" content="A scrapbook from the world's coolest Mamu." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+/* ============================================================
+   MAMU ❤️ BHANJI  —  pure family scrapbook
+   Pixar/Ghibli cozy evening · pastel · stickers · doodles
+   Zero romance. 100% uncle-niece nonsense & care.
+   Edit only the CONFIG block in <script>.
+   ============================================================ */
+:root{
+  --ink:#4A3B5C;              /* soft plum text */
+  --ink2:#6E5C86;
+  --cream:#FFF6EA;
+  --paper:#FFFDF7;
+  --peach:#FFD9C0;
+  --mint:#CDEFD8;
+  --sky:#CDE4F7;
+  --lav:#E3D5F5;
+  --butter:#FFE9A8;
+  --rose:#FFC9D6;
+  --moon:#FFF3C9;
+  --border:rgba(74,59,92,.14);
+  --shadow:0 24px 60px -24px rgba(74,42,90,.35), 0 8px 22px -12px rgba(74,42,90,.22);
+  --radius:26px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Jost',system-ui,sans-serif;
+  color:var(--ink);
+  /* cozy pastel evening sky — Ghibli sunset into soft night */
+  background:
+    radial-gradient(900px 620px at 78% 16%, rgba(255,243,201,.5) 0%, transparent 55%),
+    radial-gradient(800px 560px at 10% 100%, rgba(205,239,216,.5) 0%, transparent 60%),
+    radial-gradient(760px 540px at 92% 100%, rgba(255,201,214,.4) 0%, transparent 58%),
+    linear-gradient(180deg,#B7A8E8 0%,#D3B9E9 30%,#F3C6C6 60%,#FFDDB8 85%,#FFE9C9 100%);
+  overflow:hidden;letter-spacing:.2px;
+  -webkit-font-smoothing:antialiased;
+  touch-action:manipulation;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;
+}
+.hand{font-family:'Caveat',cursive}
+
+/* vignette + paper grain */
+.vignette{position:fixed;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 220px 30px rgba(90,60,120,.22)}
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+
+/* big soft moon + stars */
+.moonBig{position:fixed;top:7vh;right:8vw;width:110px;height:110px;z-index:0;border-radius:50%;
+  background:radial-gradient(circle at 38% 35%, #FFFBEE 0%, var(--moon) 55%, #F7DFA0 100%);
+  box-shadow:0 0 70px 24px rgba(255,243,201,.55);animation:moonFloat 9s ease-in-out infinite alternate}
+.moonBig i{position:absolute;border-radius:50%;background:rgba(214,182,120,.28)}
+@keyframes moonFloat{to{transform:translateY(-12px)}}
+.stars{position:fixed;inset:0 0 45% 0;z-index:0;pointer-events:none}
+.stars i{position:absolute;color:#FFF7DC;font-style:normal;text-shadow:0 0 10px rgba(255,240,190,.8);
+  animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+
+/* fluffy drifting clouds */
+.clouds{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.cloud{position:absolute;filter:blur(1px);opacity:.8;animation:cloudDrift linear infinite}
+@keyframes cloudDrift{from{transform:translateX(-20vw)}to{transform:translateX(120vw)}}
+
+/* falling bits — tulips, ice creams, sparkles */
+.petals{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.petals b{position:absolute;top:-8%;font-style:normal;opacity:0;will-change:transform,opacity;animation:fall linear infinite}
+@keyframes fall{
+  0%{transform:translateY(-10vh) translateX(0) rotate(0deg);opacity:0}
+  12%{opacity:.9}88%{opacity:.9}
+  100%{transform:translateY(112vh) translateX(var(--sway,20px)) rotate(200deg);opacity:0}
+}
+
+/* tulip field bottom */
+.field{position:fixed;left:0;right:0;bottom:-6px;z-index:4;pointer-events:none;height:150px;transition:opacity 1s var(--ease)}
+.field .row-back,.field .row-front{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:flex-end}
+.field .row-back{opacity:.5;filter:blur(1.4px)}
+.field .tulip{transform-origin:50% 100%;animation:sway 5.5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+
+canvas.fx{position:fixed;inset:0;z-index:40;pointer-events:none}
+
+/* ---- scenes ---- */
+.stage{position:fixed;inset:0;z-index:10}
+.scene{position:absolute;inset:0;display:none;place-items:safe center;padding:24px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scene.active{display:grid}
+.wrap{width:min(560px,93vw);text-align:center}
+
+/* ---- scrapbook card ---- */
+.card{
+  position:relative;background:var(--paper);
+  border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:44px 34px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 30px, rgba(110,92,134,.05) 30px 31px);
+}
+/* washi tape strips */
+.card::before,.card::after{
+  content:"";position:absolute;width:96px;height:26px;top:-13px;border-radius:4px;
+  background:linear-gradient(90deg,var(--mint),var(--sky));opacity:.85;
+  box-shadow:0 3px 8px rgba(74,42,90,.15);
+}
+.card::before{left:22px;transform:rotate(-6deg)}
+.card::after{right:22px;transform:rotate(5deg);background:linear-gradient(90deg,var(--rose),var(--butter))}
+
+/* stickers */
+.sticker{
+  position:absolute;font-size:34px;filter:drop-shadow(0 4px 6px rgba(74,42,90,.25));
+  animation:stickerBop 3.4s ease-in-out infinite alternate;
+}
+@keyframes stickerBop{to{transform:rotate(8deg) translateY(-4px)}}
+.badge{
+  display:inline-block;padding:8px 18px;border-radius:999px;font-weight:700;font-size:13px;
+  letter-spacing:1.6px;text-transform:uppercase;color:#7A5A2E;background:var(--butter);
+  border:2px dashed rgba(122,90,46,.4);transform:rotate(-2deg);
+}
+.doodleLine{border:none;height:14px;margin:18px auto 0;width:70%;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='14'><path d='M2 8 Q12 2 22 8 T42 8 T62 8 T82 8 T102 8 T118 8' fill='none' stroke='%23B79CD9' stroke-width='2.5' stroke-linecap='round'/></svg>") repeat-x center/auto 14px}
+
+/* type */
+.kicker{font-size:12.5px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#9C7FC5}
+h1{font-family:'Caveat',cursive;font-weight:700;font-size:clamp(52px,10vw,84px);line-height:1;color:#5B4380;
+  text-shadow:0 3px 0 rgba(255,255,255,.6)}
+h2{font-family:'Caveat',cursive;font-weight:700;font-size:clamp(38px,7vw,56px);line-height:1.05;color:#5B4380}
+.lead{font-size:clamp(16.5px,2.3vw,18.5px);line-height:1.8;color:var(--ink)}
+.sub{font-size:15.5px;color:var(--ink2);line-height:1.65}
+.mt-s{margin-top:12px}.mt-m{margin-top:20px}.mt-l{margin-top:32px}
+
+/* buttons */
+.btn{
+  font-family:'Jost',sans-serif;font-size:16px;font-weight:700;letter-spacing:.3px;border:none;cursor:pointer;
+  border-radius:999px;padding:15px 30px;color:#fff;
+  background:linear-gradient(135deg,#9C7FC5,#7A5FB0);
+  box-shadow:0 12px 26px -10px rgba(122,95,176,.6), inset 0 -3px 0 rgba(0,0,0,.12);
+  transition:transform .45s var(--ease), box-shadow .45s var(--ease), opacity .4s;
+}
+.btn:hover{transform:translateY(-2px) rotate(-.5deg)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid #7A5FB0;outline-offset:3px}
+.btn.mint{background:linear-gradient(135deg,#67B98A,#3E9A6A);box-shadow:0 12px 26px -10px rgba(62,154,106,.55), inset 0 -3px 0 rgba(0,0,0,.12)}
+.btn.ghost{background:#fff;color:var(--ink2);border:2px solid var(--border);box-shadow:0 8px 18px -10px rgba(74,42,90,.25)}
+.row{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:28px}
+
+/* certificate */
+.cert{
+  border:3px double #C9AE7A;border-radius:18px;padding:26px 20px;margin-top:24px;
+  background:linear-gradient(180deg,#FFFDF4,#FFF6E2);
+}
+.cert .seal{font-size:40px;display:inline-block;animation:stickerBop 3s ease-in-out infinite alternate}
+.cert h3{font-family:'Caveat',cursive;font-size:clamp(30px,6vw,42px);color:#8A6A33;line-height:1.1}
+.cert p{font-size:14.5px;color:#7A6A4A;margin-top:8px;line-height:1.6}
+
+/* ice cream builder */
+.coneStage{position:relative;width:170px;height:250px;margin:26px auto 0}
+.coneStage svg{position:absolute;left:50%;transform:translateX(-50%);bottom:0;overflow:visible}
+.scoopCount{font-family:'Caveat',cursive;font-size:26px;color:#8A5FB5;margin-top:10px;min-height:34px}
+
+/* moon scene */
+.moonCard{position:relative;overflow:visible}
+.moonArt{width:150px;height:150px;margin:6px auto 0;border-radius:50%;
+  background:radial-gradient(circle at 36% 32%, #FFFBEE 0%, var(--moon) 55%, #F2D68E 100%);
+  box-shadow:0 0 60px 18px rgba(255,240,190,.75);position:relative;animation:moonFloat 7s ease-in-out infinite alternate}
+.moonArt i{position:absolute;border-radius:50%;background:rgba(203,168,102,.3)}
+
+/* typing quotes */
+#qline{font-family:'Caveat',cursive;font-weight:600;font-size:clamp(30px,6vw,44px);line-height:1.3;min-height:1.35em;color:#5B4380}
+.caret{display:inline-block;width:2.5px;height:.95em;background:#9C7FC5;margin-left:3px;vertical-align:-4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:36px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(122,95,176,.25);transition:all .45s var(--ease)}
+.dots i.on{background:#8A5FB5;width:24px;border-radius:99px}
+
+/* final */
+#final{cursor:pointer}
+.tapHint{font-size:14px;color:var(--ink2);letter-spacing:.5px;animation:pulseHint 2.6s ease-in-out infinite}
+@keyframes pulseHint{0%,100%{opacity:.55}50%{opacity:1}}
+.grown{position:fixed;bottom:-4px;z-index:5;pointer-events:none;transform-origin:50% 100%}
+
+/* ---- LOADER — tulip + ice cream cozy ---- */
+#loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;
+  background:
+    radial-gradient(560px 400px at 50% 58%, rgba(255,233,168,.4) 0%, transparent 65%),
+    linear-gradient(180deg,#C4B4EC 0%,#E5C8E4 55%,#FFDFC0 100%);
+  transition:opacity 1s var(--ease)}
+#loader.done{opacity:0;pointer-events:none}
+.loadWrap{text-align:center}
+.loadTulip{width:110px;height:150px;margin:0 auto;position:relative}
+.loadTulip .stem{stroke-dasharray:130;stroke-dashoffset:130;animation:growStem 1s var(--ease) .15s forwards}
+@keyframes growStem{to{stroke-dashoffset:0}}
+.loadTulip .lhead{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);
+  animation:bloomHead .9s cubic-bezier(.34,1.56,.64,1) .95s forwards}
+@keyframes bloomHead{to{transform:scale(1)}}
+.loadTulip .lleaf{transform-box:fill-box;transform-origin:100% 100%;transform:scale(0);animation:bloomHead .7s var(--ease) .7s forwards}
+.loadTulip .lleaf.r{transform-origin:0% 100%}
+.loadGlow{position:absolute;top:-24px;left:50%;width:150px;height:150px;transform:translateX(-50%);
+  border-radius:50%;background:radial-gradient(circle,rgba(255,240,190,.65),transparent 62%);
+  filter:blur(14px);opacity:0;animation:glowIn 1.4s var(--ease) 1.15s forwards}
+@keyframes glowIn{to{opacity:1}}
+.loadTxt{margin-top:24px;font-family:'Caveat',cursive;font-size:30px;font-weight:700;color:#6C4E9C;
+  opacity:0;animation:glowIn 1s var(--ease) 1.3s forwards}
+
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  .stars i,.cloud,.field .tulip,.sticker,.moonBig,.moonArt,.tapHint,.caret{animation:none}
+}
+@media (max-width:520px){
+  .card{padding:36px 20px}
+  .scene{padding:14px}
+  .field{height:120px}
+  .moonBig{width:80px;height:80px;top:5vh;right:6vw}
+}
+</style>
+</head>
+<body>
+
+<div class="moonBig" aria-hidden="true"><i style="width:16px;height:16px;top:30px;left:26px"></i><i style="width:10px;height:10px;top:62px;left:58px"></i><i style="width:7px;height:7px;top:24px;left:66px"></i></div>
+<div class="stars" id="stars" aria-hidden="true"></div>
+<div class="clouds" id="clouds" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="petals" id="petals" aria-hidden="true"></div>
+<div class="field" id="field" aria-hidden="true"><div class="row-back" id="fieldBack"></div><div class="row-front" id="fieldFront"></div></div>
+<canvas id="confetti" class="fx" aria-hidden="true"></canvas>
+
+<!-- LOADER -->
+<div id="loader" aria-hidden="true">
+  <div class="loadWrap">
+    <div class="loadTulip">
+      <div class="loadGlow"></div>
+      <svg viewBox="0 0 100 150" width="110" height="150" style="position:relative;overflow:visible">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFC9D6"/><stop offset="100%" stop-color="#E58BB0"/>
+        </linearGradient></defs>
+        <path class="stem" d="M50 148 C48 116 52 90 50 62" stroke="#4E9A6A" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <path class="lleaf" d="M49 112 C36 109 29 98 30 87 C42 89 48 99 49 112Z" fill="#5FAF7C"/>
+        <path class="lleaf r" d="M51 124 C64 121 70 112 69 102 C57 104 51 113 51 124Z" fill="#4E9A6A"/>
+        <g transform="translate(50,62)"><g class="lhead">
+          <path d="M0,0 C-13,-5 -16,-24 -7,-36 C-3,-42 3,-42 7,-36 C16,-24 13,-5 0,0 Z" fill="url(#lg)" transform="rotate(-23)"/>
+          <path d="M0,0 C-13,-5 -16,-24 -7,-36 C-3,-42 3,-42 7,-36 C16,-24 13,-5 0,0 Z" fill="url(#lg)" transform="rotate(23)" opacity=".92"/>
+          <path d="M0,0 C-13,-5 -16,-24 -7,-36 C-3,-42 3,-42 7,-36 C16,-24 13,-5 0,0 Z" fill="url(#lg)"/>
+        </g></g>
+      </svg>
+    </div>
+    <div class="loadTxt">Mamu's scrapbook 🌷</div>
+  </div>
+</div>
+
+<!-- STAGE -->
+<div class="stage">
+
+  <!-- WELCOME -->
+  <section class="scene" id="welcome" aria-label="Welcome">
+    <div class="wrap">
+      <p class="kicker" data-a>official family document 📋</p>
+      <h1 class="mt-m" data-a>World's Best Bhanji 🌷</h1>
+      <p class="sub mt-m" data-a>Certified · Verified · No refunds, no exchange 😤</p>
+      <div class="row" data-a><button class="btn" id="toCert" type="button">Open the file 📂</button></div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATE -->
+  <section class="scene" id="cert" aria-label="Certificate">
+    <div class="wrap">
+      <div class="card">
+        <span class="sticker" style="top:-22px;left:-14px">😂</span>
+        <span class="sticker" style="bottom:-16px;right:-12px;animation-delay:-1.4s">🏆</span>
+        <p class="kicker" data-b>page one · the award 🏅</p>
+        <div class="cert" data-b>
+          <span class="seal">🎖️</span>
+          <h3>Professional Roaster<br/>Since Birth</h3>
+          <p>This certificate is proudly awarded for roasting Mamu daily,<br/>
+          with 100% accuracy and 0% mercy.<br/>
+          <b>Signed: The Victim (Mamu)</b> ✍️</p>
+        </div>
+        <hr class="doodleLine"/>
+        <p class="sub mt-m" data-b>Roz main tujhe pareshan karta hoon… aur tu palat ke mujhe hi roast kar deti hai. Balance of nature. 😌</p>
+        <div class="row" data-b><button class="btn" id="toNote" type="button">And yet… 🙄</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE SOFT PAGE -->
+  <section class="scene" id="note" aria-label="The honest page">
+    <div class="wrap">
+      <div class="card">
+        <span class="sticker" style="top:-22px;right:-10px">🫶</span>
+        <p class="kicker" data-c>page two · the honest bit 📝</p>
+        <p class="lead mt-m" id="noteText" data-c></p>
+        <hr class="doodleLine"/>
+        <p class="hand mt-m" data-c style="font-size:26px;color:#8A5FB5">— Mamu's favourite trouble maker 😤❤️</p>
+        <div class="row" data-c><button class="btn" id="toQuotes" type="button">Continue 🌙</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTES -->
+  <section class="scene" id="quotes" aria-label="Scrapbook notes">
+    <div class="wrap">
+      <p class="kicker" data-g>page three · sticky notes 🗒️</p>
+      <p class="mt-m" id="qline"><span id="qtext"></span><span class="caret" id="caret"></span></p>
+      <div class="dots" id="qdots" aria-hidden="true"></div>
+      <div class="row" id="qnextRow" hidden><button class="btn" id="toIce" type="button">Peace treaty time 🍦</button></div>
+    </div>
+  </section>
+
+  <!-- ICE CREAM TREATY -->
+  <section class="scene" id="ice" aria-label="Ice cream">
+    <div class="wrap">
+      <div class="card">
+        <span class="sticker" style="top:-22px;left:-12px">🍦</span>
+        <span class="sticker" style="bottom:-16px;left:24px;animation-delay:-2s">🍒</span>
+        <p class="kicker" data-e>page four · official peace treaty 🍦</p>
+        <p class="sub mt-m" data-e>Rule of the family: jab bhi jhagda ho — ice cream = instant peace treaty.<br/>Tap karke apni treaty ready kar. 👇</p>
+        <div class="coneStage" data-e><svg id="coneSvg" width="170" height="250" viewBox="0 0 170 250"></svg></div>
+        <p class="scoopCount" id="scoopMsg">Tap the cone! 🍦</p>
+        <div class="row" data-e>
+          <button class="btn mint" id="addScoop" type="button">+ Add scoop 🍨</button>
+          <button class="btn ghost" id="toMoon" type="button" disabled style="opacity:.5">Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOON -->
+  <section class="scene" id="moonScene" aria-label="Moon">
+    <div class="wrap">
+      <div class="card moonCard">
+        <span class="sticker" style="top:-22px;right:-10px">🌙</span>
+        <p class="kicker" data-m>page five · chand report 🌙</p>
+        <div class="moonArt" data-m><i style="width:20px;height:20px;top:38px;left:34px"></i><i style="width:12px;height:12px;top:78px;left:74px"></i><i style="width:9px;height:9px;top:30px;left:84px"></i></div>
+        <p class="lead mt-l" id="moonText" data-m></p>
+        <div class="row" data-m><button class="btn" id="toFinal" type="button">Last page 🛡️</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="scene" id="final" aria-label="Final">
+    <div class="wrap">
+      <p class="kicker" data-f>last page · lifetime warranty 🛡️</p>
+      <h2 class="mt-m" data-f id="finalLine"></h2>
+      <p class="sub mt-l" data-f id="finalSub"></p>
+      <p class="tapHint mt-l" data-f>✨ tap anywhere — har tap pe ek tulip ugta hai 🌷</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — ✏️ EDIT ONLY THIS
+   ============================================================ */
+const CONFIG = {
+  noteMessage:
+    "Sach bolun? Roz pareshan karne ke baad bhi tu kabhi bore nahi hoti — ye apne aap mein ek superpower hai. " +
+    "Aur jab mera time kharab chal raha hota hai, tab tu hi hai jo baatein karke mera mood halka kar deti hai. " +
+    "Roast bhi tu karti hai, sambhal bhi tu leti hai. Full package bhanji. 😌",
+
+  quotes: [
+    "Tere roast ka level: Michelin star. ⭐😂",
+    "Meri har flop joke pe hasna — that's real loyalty. 🫡",
+    "Ice cream teri weakness, tujhe hasana meri duty. 🍦",
+    "Flowers pasand hai na? Isliye poora page hi garden bana diya. 🌷",
+    "Aur haan — bura na maanne wali teri aadat, world class hai. 🏆"
+  ],
+
+  moonText:
+    "Tujhe chand pasand hai na? Dekh, aaj wo bhi is page pe aa gaya. " +
+    "Mamu ki taraf se ek chhota sa promise — jab tak ye chand hai, tera ye Mamu bhi hai. Full security, lifetime validity. 🛡️🌙",
+
+  finalLine: "Protected by World's Coolest Mamu 🛡️",
+  finalSub: "Roast karti reh, hasti reh, ice cream khaati reh. Baaki sab Mamu dekh lega. 😎",
+
+  scoopMsgs: ["1 scoop — treaty draft ready 📝","2 scoops — negotiations going well 🤝","3 scoops — PEACE DECLARED 🕊️","Bas bas… ab gir jayegi! 😂","Officially the tallest treaty in history 🏗️","Ok ye ab structural hazard hai 🚧"],
+  typeSpeed: 40,
+  quoteHold: 1500
+};
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+const G=window.gsap||null;
+const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* pinch-zoom guards */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault(); },{passive:false});
+let lastTouch=0;
+document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lastTouch<300 && !e.target.closest('button')) e.preventDefault(); lastTouch=n; },{passive:false});
+
+/* ---------- pastel tulip factory ---------- */
+const TULIP_PALETTES=[['#FFC9D6','#E58BB0'],['#FFE9A8','#F2B95C'],['#E3D5F5','#B187E0'],['#CDEFD8','#6FBF8E'],['#CDE4F7','#7FA9DE'],['#FFD9C0','#F09A6A']];
+let _gid=0;
+function tulipSVG(h){
+  const [c1,c2]=TULIP_PALETTES[(Math.random()*TULIP_PALETTES.length)|0];
+  const id='tg'+(++_gid); const w=Math.round(h*0.46);
+  const stem='#'+(Math.random()<.5?'4E9A6A':'5FAF7C');
+  return `<svg class="tulip" width="${w}" height="${h}" viewBox="0 0 46 100" style="animation-duration:${(4.5+Math.random()*3).toFixed(1)}s;animation-delay:${(-Math.random()*5).toFixed(1)}s">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <path d="M23 100 C22 74 24 56 23 44" stroke="${stem}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <path d="M22 78 C14 76 9 68 10 60 C18 61 22 68 22 78Z" fill="${stem}"/>
+    <path d="M24 86 C32 84 36 78 35 71 C27 72 24 78 24 86Z" fill="${stem}" opacity=".85"/>
+    <g transform="translate(23,42)">
+      <path d="M0,0 C-8,-3 -10,-15 -5,-23 C-2,-27 2,-27 5,-23 C10,-15 8,-3 0,0 Z" fill="url(#${id})" transform="rotate(-23)"/>
+      <path d="M0,0 C-8,-3 -10,-15 -5,-23 C-2,-27 2,-27 5,-23 C10,-15 8,-3 0,0 Z" fill="url(#${id})" transform="rotate(23)" opacity=".92"/>
+      <path d="M0,0 C-8,-3 -10,-15 -5,-23 C-2,-27 2,-27 5,-23 C10,-15 8,-3 0,0 Z" fill="url(#${id})"/>
+    </g>
+  </svg>`;
+}
+function plantField(){
+  const back=$('#fieldBack'),front=$('#fieldFront'),w=innerWidth;
+  back.innerHTML='';front.innerHTML='';
+  for(let i=0;i<Math.max(11,Math.round(w/78));i++){const d=document.createElement('div');d.innerHTML=tulipSVG(55+Math.random()*35);back.appendChild(d.firstElementChild);}
+  for(let i=0;i<Math.max(9,Math.round(w/95));i++){const d=document.createElement('div');d.innerHTML=tulipSVG(75+Math.random()*55);front.appendChild(d.firstElementChild);}
+}
+let fieldT=null;
+window.addEventListener('resize',()=>{clearTimeout(fieldT);fieldT=setTimeout(plantField,300);});
+
+/* ---------- scenes ---------- */
+let current=null;
+function show(id,sel){
+  if(current)current.classList.remove('active');
+  const el=$('#'+id);el.classList.add('active');current=el;
+  if(sel)intro(el,sel);
+}
+function intro(scene,sel){
+  const items=$$(sel,scene);
+  if(!G||reduce){items.forEach(i=>{i.style.opacity=1;i.style.transform='none';});return;}
+  G.set(items,{opacity:0,y:22});
+  G.to(items,{opacity:1,y:0,duration:1,ease:'power2.out',stagger:.15,delay:.1});
+}
+
+/* ---------- ice cream builder ---------- */
+const SCOOP_COLORS=['#FFC9D6','#FFE9A8','#CDEFD8','#E3D5F5','#CDE4F7','#FFD9C0'];
+let scoops=0;
+function drawCone(){
+  const svg=$('#coneSvg');
+  let s=`<defs><linearGradient id="coneG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F0B879"/><stop offset="100%" stop-color="#C9853F"/></linearGradient></defs>`;
+  s+=`<path d="M60 150 L85 245 L110 150 Z" fill="url(#coneG)"/>`;
+  s+=`<path d="M60 150 L110 150 M64 165 L106 165 M68 180 L102 180 M72 195 L98 195 M76 210 L94 210 M80 225 L90 225" stroke="rgba(120,70,20,.35)" stroke-width="2"/>`;
+  for(let i=0;i<scoops;i++){
+    const cy=138-i*30, r=32-i*1.5, c=SCOOP_COLORS[i%SCOOP_COLORS.length];
+    s+=`<g class="scoop" data-i="${i}"><circle cx="85" cy="${cy}" r="${Math.max(r,18)}" fill="${c}" stroke="rgba(74,42,90,.12)" stroke-width="2"/><circle cx="${85-r*.3}" cy="${cy-r*.3}" r="${r*.18}" fill="rgba(255,255,255,.55)"/></g>`;
+  }
+  if(scoops>=3) s+=`<g id="cherry"><circle cx="85" cy="${138-(scoops-1)*30-Math.max(32-(scoops-1)*1.5,18)-6}" r="7" fill="#E0526E"/><path d="M85 ${138-(scoops-1)*30-Math.max(32-(scoops-1)*1.5,18)-11} q6 -10 12 -12" stroke="#4E9A6A" stroke-width="2.5" fill="none"/></g>`;
+  svg.innerHTML=s;
+  if(G&&!reduce&&scoops>0){
+    const last=svg.querySelector(`.scoop[data-i="${scoops-1}"]`);
+    if(last)G.fromTo(last,{scale:0,transformOrigin:'50% 100%'},{scale:1,duration:.6,ease:'back.out(2)'});
+  }
+}
+function wireIce(){
+  const btn=$('#addScoop'),msg=$('#scoopMsg'),next=$('#toMoon');
+  const add=()=>{
+    if(scoops>=6)return;
+    scoops++;drawCone();
+    msg.textContent=CONFIG.scoopMsgs[Math.min(scoops-1,CONFIG.scoopMsgs.length-1)];
+    if(scoops>=3){next.removeAttribute('disabled');next.style.opacity=1;confettiBurst(true);}
+  };
+  btn.addEventListener('click',add);
+  $('#coneSvg').addEventListener('pointerdown',add);
+}
+
+/* ---------- quotes ---------- */
+function buildDots(){const d=$('#qdots');d.innerHTML='';CONFIG.quotes.forEach(()=>d.appendChild(document.createElement('i')));}
+function setDot(i){$$('#qdots i').forEach((n,k)=>n.classList.toggle('on',k===i));}
+function runQuotes(){
+  buildDots();
+  const txt=$('#qtext'),caret=$('#caret'),nextRow=$('#qnextRow');
+  nextRow.setAttribute('hidden','');let qi=0;
+  const typeOne=()=>{
+    setDot(qi);const line=CONFIG.quotes[qi];txt.textContent='';
+    if(reduce){txt.textContent=line;afterType();return;}
+    let ci=0;
+    const tick=()=>{txt.textContent=line.slice(0,ci++);if(ci<=line.length)setTimeout(tick,CONFIG.typeSpeed);else afterType();};
+    tick();
+  };
+  const afterType=()=>{
+    setTimeout(()=>{
+      qi++;
+      if(qi<CONFIG.quotes.length){
+        if(G&&!reduce){G.to('#qline',{opacity:0,y:-10,duration:.5,ease:'power2.in',onComplete:()=>{G.set('#qline',{y:10});typeOne();G.to('#qline',{opacity:1,y:0,duration:.6,ease:'power2.out'});}});}
+        else typeOne();
+      } else {
+        caret.style.display='none';nextRow.removeAttribute('hidden');
+        if(G&&!reduce)intro($('#quotes'),'#qnextRow');
+      }
+    },CONFIG.quoteHold);
+  };
+  caret.style.display='inline-block';typeOne();
+}
+
+/* ---------- final garden ---------- */
+let gardenWired=false;
+function wireGarden(){
+  if(gardenWired)return;gardenWired=true;
+  $('#final').addEventListener('pointerdown',e=>{
+    const holder=document.createElement('div');holder.className='grown';
+    holder.style.left=Math.max(6,Math.min(innerWidth-40,e.clientX-20))+'px';
+    holder.innerHTML=tulipSVG(65+Math.random()*75);
+    document.body.appendChild(holder);
+    sparkleAt(e.clientX,e.clientY);
+    if(G&&!reduce)G.fromTo(holder,{scale:0,transformOrigin:'50% 100%'},{scale:1,duration:.9,ease:'back.out(1.8)'});
+  });
+}
+
+/* ---------- canvas confetti (tulip petals, pastel) ---------- */
+const CPAL=['#FFC9D6','#FFE9A8','#CDEFD8','#E3D5F5','#CDE4F7','#FFD9C0'];
+const cc=$('#confetti'),cx=cc.getContext('2d');
+let confetti=[],craf=null;
+function sizeCanvas(cv){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cv.getContext('2d').setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);}
+function drawPetal(ctx,r){ctx.beginPath();ctx.moveTo(0,r);ctx.bezierCurveTo(-r*.95,r*.45,-r*1.05,-r*.65,0,-r);ctx.bezierCurveTo(r*1.05,-r*.65,r*.95,r*.45,0,r);ctx.fill();}
+function confettiBurst(gentle){
+  if(reduce)return;sizeCanvas(cc);
+  const n=gentle?55:110;
+  for(let i=0;i<n;i++){
+    confetti.push({x:innerWidth/2+(Math.random()-.5)*160,y:innerHeight*.42,vx:(Math.random()-.5)*(gentle?3:5),vy:-(2+Math.random()*(gentle?4:7)),g:.12+Math.random()*.08,r:4+Math.random()*5,a:1,rot:Math.random()*6.28,vr:(Math.random()-.5)*.2,c:CPAL[(Math.random()*CPAL.length)|0]});
+  }
+  if(!craf)drawConfetti();
+}
+function drawConfetti(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  confetti.forEach(p=>{
+    p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.vx*=.99;
+    if(p.y>innerHeight*.62)p.a-=.012;
+    cx.save();cx.globalAlpha=Math.max(p.a,0);cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;drawPetal(cx,p.r);cx.restore();
+  });
+  confetti=confetti.filter(p=>p.a>0&&p.y<innerHeight+40);
+  if(confetti.length){craf=requestAnimationFrame(drawConfetti);}else{cx.clearRect(0,0,innerWidth,innerHeight);craf=null;}
+}
+function sparkleAt(x,y){
+  if(reduce)return;sizeCanvas(cc);
+  for(let i=0;i<14;i++){confetti.push({x,y,vx:(Math.random()-.5)*4,vy:-(1+Math.random()*4),g:.12,r:2.5+Math.random()*3,a:1,rot:Math.random()*6.28,vr:(Math.random()-.5)*.2,c:CPAL[(Math.random()*CPAL.length)|0]});}
+  if(!craf)drawConfetti();
+}
+window.addEventListener('resize',()=>{if(!reduce)sizeCanvas(cc);});
+
+/* ---------- ambience ---------- */
+function startStars(){
+  const layer=$('#stars');
+  for(let i=0;i<26;i++){
+    const s=document.createElement('i');s.textContent=Math.random()<.7?'✦':'⭐';
+    s.style.fontSize=(8+Math.random()*10)+'px';
+    s.style.left=(Math.random()*100)+'vw';s.style.top=(Math.random()*40)+'vh';
+    s.style.animationDelay=(-Math.random()*4)+'s';s.style.animationDuration=(2.6+Math.random()*3)+'s';
+    layer.appendChild(s);
+  }
+}
+function cloudSVG(w){
+  return `<svg width="${w}" height="${w*.4}" viewBox="0 0 200 80"><g fill="rgba(255,255,255,.75)"><ellipse cx="60" cy="55" rx="55" ry="24"/><ellipse cx="110" cy="42" rx="45" ry="26"/><ellipse cx="150" cy="58" rx="45" ry="20"/></g></svg>`;
+}
+function startClouds(){
+  const layer=$('#clouds');
+  for(let i=0;i<4;i++){
+    const c=document.createElement('div');c.className='cloud';
+    c.innerHTML=cloudSVG(120+Math.random()*140);
+    c.style.top=(4+Math.random()*30)+'vh';
+    c.style.animationDuration=(60+Math.random()*60)+'s';
+    c.style.animationDelay=(-Math.random()*80)+'s';
+    layer.appendChild(c);
+  }
+}
+function startPetals(){
+  if(reduce)return;
+  const layer=$('#petals');
+  const emo=['🌷','🌷','🍦','✦','🌷','🍨'];
+  for(let i=0;i<15;i++){
+    const b=document.createElement('b');
+    b.textContent=emo[(Math.random()*emo.length)|0];
+    b.style.fontSize=(14+Math.random()*15)+'px';
+    const dur=15+Math.random()*12;
+    b.style.left=(Math.random()*100)+'vw';
+    b.style.setProperty('--sway',((Math.random()*80)-40)+'px');
+    b.style.animationDuration=dur+'s';b.style.animationDelay=(-Math.random()*dur)+'s';
+    b.style.opacity=String(.4+Math.random()*.5);
+    layer.appendChild(b);
+  }
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  $('#noteText').textContent=CONFIG.noteMessage;
+  $('#moonText').textContent=CONFIG.moonText;
+  $('#finalLine').textContent=CONFIG.finalLine;
+  $('#finalSub').textContent=CONFIG.finalSub;
+
+  show('welcome','[data-a]');
+  $('#toCert').addEventListener('click',()=>{show('cert','[data-b]');confettiBurst(true);});
+  $('#toNote').addEventListener('click',()=>show('note','[data-c]'));
+  $('#toQuotes').addEventListener('click',()=>{show('quotes','[data-g]');runQuotes();});
+  $('#toIce').addEventListener('click',()=>{show('ice','[data-e]');drawCone();});
+  $('#toMoon').addEventListener('click',()=>show('moonScene','[data-m]'));
+  $('#toFinal').addEventListener('click',()=>{show('final','[data-f]');wireGarden();confettiBurst();});
+  wireIce();
+}
+function dismissLoader(){
+  const l=$('#loader');
+  setTimeout(()=>{l.classList.add('done');setTimeout(()=>l.remove(),1100);},reduce?500:2600);
+}
+
+plantField();startStars();startClouds();startPetals();boot();dismissLoader();
+</script>
+</body>
+</html>
